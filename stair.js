@@ -216,6 +216,7 @@ window.Stair = (() => {
   function bindInput() {
     let down = null, moved = 0;
     canvas.addEventListener('wheel', e => {
+      if (e.ctrlKey) return; // zooming the page
       e.preventDefault(); if (st.spin) return;
       const unit = e.deltaMode === 1 ? 30 : 1;
       move(Math.max(-140, Math.min(140, (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit)) * 0.0042);

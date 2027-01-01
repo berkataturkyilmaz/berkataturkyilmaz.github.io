@@ -306,7 +306,7 @@
     const load = () => {
       if (asked) return; asked = true;
       const s = document.createElement('script'); s.src = file; s.onload = draw;
-      s.onerror = () => { sheet.textContent = 'The drawing did not load. Reload the page, or open the PDF.'; }; document.head.append(s);
+      s.onerror = () => { sheet.textContent = 'The drawing did not load. Reload the page to try again.'; }; document.head.append(s);
     };
     // two short lines: the kinds of drawing, and the drawings of that kind
     const make = (text, row, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); row.append(b); return b; };

@@ -70,9 +70,10 @@
     top.classList.toggle('away', scrollY > lastY && scrollY > 80); lastY = scrollY;
   }, { passive: true });
   const btn = top.querySelector('.menu');
-  const set = v => { top.classList.toggle('open', v); document.body.classList.toggle('menu-open', v); btn.setAttribute('aria-expanded', v); btn.textContent = v ? 'Close' : 'Menu'; };
+  const set = v => { top.classList.toggle('open', v); document.body.classList.toggle('menu-open', v); btn.setAttribute('aria-expanded', v); btn.textContent = v ? 'Close' : 'Menu'; document.querySelectorAll('main,footer,.rail').forEach(x => { x.inert = v; }); }; // what lies under the menu cannot be reached with the keyboard
   window.Menu = { close(back) { set(false); if (back) btn.focus({ preventScroll: true }); }, get open() { return top.classList.contains('open'); } };
   btn.addEventListener('click', () => set(!window.Menu.open));
+  addEventListener('resize', () => { if (window.Menu.open && !btn.offsetParent && !btn.getClientRects().length) set(false); });
   top.querySelectorAll('a').forEach(a => a.addEventListener('click', () => set(false)));
 })();
 
@@ -175,9 +176,11 @@ function enlarge(target, name, copy) {
   target.setAttribute('role', 'button');
   target.setAttribute('aria-label', `Enlarge: ${name}`);
   const open = () => {
-    viewerBox.replaceChildren(copy());
+    const big = copy(); if (!big || viewer.open) return; // a drawing may still be on its way
+    viewerBox.replaceChildren(big);
     viewer.classList.remove('big');
     viewer.showModal();
+    history.pushState({ ...history.state, viewer: true }, ''); // Back closes the picture, not the page
   };
   target.addEventListener('click', open);
   target.addEventListener('keydown', e => {
@@ -189,10 +192,13 @@ document.querySelectorAll('.project figure img').forEach(img => enlarge(img, img
 }));
 document.querySelectorAll('.sheet').forEach(sheet => {
   enlarge(sheet, sheet.dataset.label || sheet.querySelector('svg').getAttribute('aria-label'), () => {
-    const box = document.createElement('div'); box.className = sheet.className; box.style.width = '100%'; const svg = sheet.querySelector('svg').cloneNode(true);
+    const box = document.createElement('div'); box.className = sheet.className; box.style.width = '100%'; const svg = sheet.querySelector('svg')?.cloneNode(true); if (!svg) return null;
     if (svg.dataset.full) { svg.setAttribute('viewBox', svg.dataset.full); svg.style.removeProperty('--z'); }
     box.append(svg); return box;
   });
 });
 viewerBox.addEventListener('click', e => { if (e.target !== viewerBox) viewer.classList.toggle('big'); });
 viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
+viewer.addEventListener('close', () => { if (history.state?.viewer) history.back(); });
+addEventListener('popstate', e => { if (viewer.open && !e.state?.viewer) viewer.close(); });
+viewerBox.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viewer.classList.toggle('big'); } });

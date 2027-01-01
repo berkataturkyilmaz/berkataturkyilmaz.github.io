@@ -76,7 +76,7 @@ h3,.lead{font-size:var(--intro);line-height:1.24;letter-spacing:-.015em}
 .night :focus-visible{outline-color:var(--amber)}
 .stair{transition:opacity .45s}
 .leaving .stair{opacity:0}
-.stair{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s}
+.stair{position:absolute;inset:0;width:100%;height:100%;touch-action:pinch-zoom;cursor:grab;transition:opacity .5s}
 .stair.dragging{cursor:grabbing}
 .home button{border:0;padding:10px 0;color:var(--soft)}
 .home button:hover,.home button[aria-pressed=true]{color:inherit}
