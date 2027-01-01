@@ -572,7 +572,7 @@ window.Music = (ctx, out) => {
     }
   }
   function play(name, t = ctx.currentTime) {
-    if (!Object.hasOwn(pieces, name) || wanted === name) return;
+    if (!Object.prototype.hasOwnProperty.call(pieces, name) || wanted === name) return;
     const now = ctx.currentTime;
     requested = Math.max(t, now + .012);
     notes = wanted && shared(wanted, name);

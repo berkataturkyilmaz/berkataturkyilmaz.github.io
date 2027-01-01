@@ -3,7 +3,7 @@
 // Pitches sit above 160 Hz so they still carry on laptop and phone speakers.
 window.Sound = (() => {
   // the slider: 60 of 100 is the intended level, 100 is about two and a half times as loud
-  const loud = v => 0.75 * Math.pow(v / 100, 1.8);
+  const reach = matchMedia('(hover: none) and (pointer: coarse)').matches ? 1.8 : 1, loud = v => 0.75 * reach * Math.pow(v / 100, 1.8); // small phone speakers need more; the limiter keeps the peaks down
   let volume = 60; try { const v = localStorage.getItem('volume'); if (v !== null && v >= 0 && v <= 100) volume = +v; } catch {}
   let ctx, out, room, music, project = 'tracce', change, clock, air, airTone, noise, on = false, sleep, lastHover = 0;
   const pitch = i => music.pitch(i);
@@ -41,7 +41,26 @@ window.Sound = (() => {
     air = ctx.createGain(); air.gain.value = 0;
     s.connect(airTone); airTone.connect(air); air.connect(out); s.start();
   }
+  // An iPhone switched to silent also mutes sound made in the browser. While the visitor has the sound on,
+  // the page counts as a music player and is heard; iPhones from before audioSession get a silent loop instead.
+  let loop;
+  function player(v) {
+    try { if (navigator.audioSession) { navigator.audioSession.type = v ? 'playback' : 'auto'; return; } } catch {}
+    if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) return;
+    if (!loop) {
+      const n = 4000, d = new DataView(new ArrayBuffer(44 + n)), text = (at, s) => [...s].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
+      text(0, 'RIFF'); d.setUint32(4, 36 + n, true); text(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+      d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); text(36, 'data'); d.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
+      loop = new Audio(URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }))); loop.loop = true; loop.setAttribute('playsinline', '');
+    }
+    if (v) loop.play().catch(() => {}); else loop.pause();
+  }
+  // a phone can stop the sound by itself (a call, the lock screen, a slider that does not count as a tap): the next touch brings it back
+  const wake = () => { if (on && ctx && ctx.state !== 'running' && !document.hidden) { player(true); ctx.resume().catch(() => {}); } };
+  ['touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, wake, true));
   function set(value) {
+    player(value);
     if (value && !ctx) build();
     on = value;
     if (!ctx) return;
@@ -75,7 +94,7 @@ window.Sound = (() => {
     });
   }
   // silent while the visitor is in another tab
-  document.addEventListener('visibilitychange', () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume(); });
+  document.addEventListener('visibilitychange', () => { if (ctx && on) { if (document.hidden) { ctx.suspend(); if (loop) loop.pause(); } else { player(true); ctx.resume().catch(() => {}); } } });
   const when = fn => (...a) => { if (on && ctx) fn(...a); };
 
   return {

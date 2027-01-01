@@ -67,8 +67,10 @@
     viewBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
     if (works) { Stair.plan(v === 'plan'); layout(); clearTimeout(resting); if (v === 'list') resting = setTimeout(() => Stair.rest(true), 600); else Stair.rest(false); } // once it has faded out
   }
-  function setSound(v) {
-    Sound.set(v);
+  const wanted = v => { try { return v === undefined ? localStorage.getItem('sound') === '1' : localStorage.setItem('sound', v ? '1' : '0'); } catch { return false; } };
+  function setSound(v, keep = true) {
+    if (v && !Sound.volume) { Sound.level(60); volumes.forEach(r => { r.value = 60; fill(r); }); } // turned down to nothing last time: "Sound on" has to be heard
+    Sound.set(v); if (keep) wanted(v);
     [soundBtn, pageSound].forEach(b => { b.setAttribute('aria-pressed', v); b.textContent = v ? 'Sound on' : 'Sound off'; });
   }
   function setLights(v) {
@@ -190,8 +192,15 @@
     }
   }
   addEventListener('hashchange', moved);
-  setView('section'); setLights(true); setSound(false);
+  setView('section'); setLights(true); setSound(false, false);
   if (works) { Stair.plan(true); layout(); Stair.settle(); } else body.classList.add('no-stair');
-  if (visited()) enter(false, true);
+  if (visited()) {
+    enter(false, true);
+    // someone who had the sound on last time hears it again from the first tap: a browser allows no sound before one
+    if (wanted()) {
+      const taps = ['touchend', 'click', 'keydown'], again = e => { const own = e.target.closest?.('.sound,.page-sound,.volume'); if (e.key && !['Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return; taps.forEach(t => document.removeEventListener(t, again, true)); if (!own && !Sound.on) setSound(true); };
+      taps.forEach(t => document.addEventListener(t, again, true));
+    }
+  }
   route(true);
 })();
