@@ -596,6 +596,7 @@ footer a:hover{text-decoration-color:var(--amber);text-decoration-thickness:2px}
 .top .langs{border-top:1px solid var(--rule);border-left:0;margin-top:22px;padding:12px 0 0;gap:30px}
 .top nav .langs a{font-size:var(--text);font-weight:400;letter-spacing:0;padding:9px 0}
 .gate-langs{top:10px;gap:4px}.gate-langs a{padding:11px 8px}}
+@media(min-width:661px) and (max-width:740px){.top{column-gap:13px}.apart-links{gap:13px}.top .langs{gap:8px;padding-left:12px}}
 /* one way of drawing for every project: lines, or the same sheet in the materials of the renders */
 .choices.end{justify-content:flex-end}
 .sheet .painted text{paint-order:stroke;stroke:var(--ground);stroke-width:5px;stroke-linejoin:round}
