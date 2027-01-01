@@ -12,7 +12,7 @@
     [M, 'st-hero', 'The stand'], [M, 'st-screens', 'Transparent screens'], [M, 'st-stair', 'The stair'], [M, 'st-axo1', 'Axonometric view'], [M, 'ki-front', 'The kiosk'],
     [S, 'se-house', 'A housing unit'], [S, 'se-work', 'Workspace'], [S, 'se-site', 'The whole neighbourhood'], [S, 'se-porch', 'The porch'], [S, 'se-kitchen', 'Kitchen and seating'],
     [A, 'aq-hero', 'The pavilion'], [A, 'aq-axo', 'Seen from above'], [A, 'aq-ramp', 'The exhibition ramp'], [A, 'aq-night', 'The pavilion in the evening']
-  ].map(([p, img, caption]) => ({ ...p, img, caption, src: thumb(img) }));
+  ].map(([p, img, caption]) => ({ ...p, img, caption: say(caption), src: thumb(img) }));
 
   const $ = q => document.querySelector(q), body = document.body;
   const home = $('.home'), canvas = $('.stair'), gate = $('.gate'), tip = $('.tip');
@@ -28,7 +28,7 @@
   const pageBox = Object.assign(document.createElement('div'), { className: 'page-sound' }), pageSound = Object.assign(document.createElement('button'), { type: 'button' });
   pageBox.append(pageSound); $('.menu').before(pageBox); pageSound.addEventListener('click', () => setSound(!Sound.on));
   // the volume; touching it while the sound is off turns the sound on
-  const volumes = [soundBtn, pageSound].map(b => { const r = document.createElement('input'); Object.assign(r, { type: 'range', className: 'volume', min: 0, max: 100, step: 1, value: Sound.volume }); r.setAttribute('aria-label', 'Volume'); b.after(r); return r; });
+  const volumes = [soundBtn, pageSound].map(b => { const r = document.createElement('input'); Object.assign(r, { type: 'range', className: 'volume', min: 0, max: 100, step: 1, value: Sound.volume }); r.setAttribute('aria-label', say('Volume')); b.after(r); return r; });
   const fill = r => r.style.setProperty('--v', r.value + '%'); volumes.forEach(fill);
   volumes.forEach(r => r.addEventListener('input', () => { Sound.level(+r.value); volumes.forEach(o => { o.value = r.value; fill(o); }); if (!Sound.on && +r.value) setSound(true); }));
   document.querySelectorAll('[data-thumb]').forEach(im => { im.src = thumb(im.dataset.thumb); });
@@ -54,7 +54,7 @@
       hereName.textContent = card.name; hereCap.textContent = card.caption;
       if (entered) { Sound.note(i); Sound.mood(card.project); }
     },
-    level(m) { level.textContent = `${m < -0.005 ? '−' : m > 0.005 ? '+' : '±'}${Math.abs(m).toFixed(2)} m`; }
+    level(m) { level.textContent = say(`${m < -0.005 ? '−' : m > 0.005 ? '+' : '±'}${Math.abs(m).toFixed(2)} m`); }
   });
 
   function layout() {
@@ -71,10 +71,10 @@
   function setSound(v, keep = true) {
     if (v && !Sound.volume) { Sound.level(60); volumes.forEach(r => { r.value = 60; fill(r); }); } // turned down to nothing last time: "Sound on" has to be heard
     Sound.set(v); if (keep) wanted(v);
-    [soundBtn, pageSound].forEach(b => { b.setAttribute('aria-pressed', v); b.textContent = v ? 'Sound on' : 'Sound off'; });
+    [soundBtn, pageSound].forEach(b => { b.setAttribute('aria-pressed', v); b.textContent = say(v ? 'Sound on' : 'Sound off'); });
   }
   function setLights(v) {
-    lightBtn.setAttribute('aria-pressed', v); lightBtn.textContent = v ? 'Lights on' : 'Lights off';
+    lightBtn.setAttribute('aria-pressed', v); lightBtn.textContent = say(v ? 'Lights on' : 'Lights off');
     home.classList.toggle('night', !v); body.classList.toggle('unlit', !v && !body.dataset.page); if (works) Stair.dark(!v);
   }
   // the entry screen is for the first visit; after that the stair opens at once
@@ -122,8 +122,11 @@
     [t.ready, t.updateCallbackDone].forEach(p => p.catch(() => {}));
   }
   function mark(hash) {
-    document.querySelectorAll('.top nav>a,.top nav>span a').forEach(a => { if (a.getAttribute('href') === `#${hash}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('.top nav>a,.works a,.apart-links a').forEach(a => { if (a.getAttribute('href') === `#${hash}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
+
+  // another language opens at the chapter you are reading
+  document.querySelectorAll('.langs a').forEach(a => a.addEventListener('click', () => { const id = body.dataset.page, part = id && Rail.part; a.hash = id ? id + (part ? '/' + part : '') : ''; }));
 
   // every step in the history keeps its own place: which part of the page was at the top, and how far it had gone.
   // Counted from a part and not from the top, so drawings that load late cannot move it.
@@ -184,7 +187,7 @@
         delete body.dataset.page; pages.forEach(p => { p.hidden = true; });
         body.classList.toggle('unlit', home.classList.contains('night'));
         home.inert = false; home.classList.remove('leaving'); mark(''); Rail.read();
-        document.title = 'Berk Ata Türkyılmaz, exhibit and interior designer';
+        document.title = say('Berk Ata Türkyılmaz, exhibit and interior designer');
         if (works) { Stair.dive(false); Stair.start(); }
         Sound.mood(here.hash.slice(1), false);
       };

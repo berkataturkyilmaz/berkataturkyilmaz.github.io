@@ -18,7 +18,7 @@ document.querySelectorAll('.story').forEach(story => {
 
   // on a phone only the step of the moment is written out, so a counter says how many there are
   const count = document.createElement('div'), told = document.createElement('span');
-  const arrow = (sign, name, d) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = sign; b.setAttribute('aria-label', name); b.addEventListener('click', () => jump(Math.max(0, Math.min(items.length - 1, active + d)))); return b; };
+  const arrow = (sign, name, d) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = sign; b.setAttribute('aria-label', say(name)); b.addEventListener('click', () => jump(Math.max(0, Math.min(items.length - 1, active + d)))); return b; };
   const prev = arrow('←', 'Previous step', -1), next = arrow('→', 'Next step', 1);
   told.setAttribute('role', 'status'); count.className = 'story-count'; count.append(prev, told, next); story.querySelector('ol').before(count);
 
@@ -60,7 +60,7 @@ document.querySelectorAll('.story').forEach(story => {
     const i = Math.max(0, STARTS.filter(s => now >= s).length - 1);
     if (i !== active) {
       active = i; items.forEach((li, k) => { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); });
-      told.textContent = `Step ${i + 1}/${items.length}`; prev.disabled = !i; next.disabled = i === items.length - 1;
+      told.textContent = say('Step {n}/{all}', { n: i + 1, all: items.length }); prev.disabled = !i; next.disabled = i === items.length - 1;
     }
     if (now !== t) requestAnimationFrame(tick); else running = false;
   }

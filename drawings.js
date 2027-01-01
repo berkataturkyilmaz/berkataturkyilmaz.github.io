@@ -2,7 +2,7 @@
 // Units are centimetres; 0,0 is the top left corner of the stand.
 (() => {
   const line = (x1, y1, x2, y2, c = '') => `<path class="${c}" d="M${x1} ${y1}L${x2} ${y2}"/>`;
-  const text = (x, y, s, c = '', r = 0) => `<text class="${c}" transform="translate(${x} ${y})${r ? ` rotate(${r})` : ''}">${s}</text>`;
+  const text = (x, y, s, c = '', r = 0) => `<text class="${c}" transform="translate(${x} ${y})${r ? ` rotate(${r})` : ''}">${say(s)}</text>`;
 
   // a chain of dimensions along the top (y < 0) or the left side
   function chain(parts, at, side, k = 1) {
@@ -69,7 +69,7 @@
 
   const colourSvg = (name, title) => {
     const s = sheets[name], span = s.span || (/_bb|left|right/.test(name) ? 600 : 1200), pad = s.pad || 30;
-    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${title}, in colour">
+    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${say(title)}, ${say('in colour')}">
       <image href="img/dr-${name}.webp" x="${(span - s.img) / 2}" y="${-pad}" width="${s.img}" height="${s.h || 660}"/>
       ${/elev|section/.test(name) ? floor(name, span, span === 900 ? 900 : 600) : ''}${s.svg}</svg>`;
   };
@@ -147,7 +147,7 @@
   const tracceSvg = name => {
     const [, , title, s] = tracce[name], d = window.TRACCE[name], m = 5000 / s.scale, one = m < 60 ? 2 : m < 150 ? 1 : .5, u = one * m, [x, y, , h] = s.box;
     const rule = [0, 1].map(i => `<path class="${i ? '' : 'solid'}" d="M${x + 20 + i * u} ${y + h - 45}h${u}v7h${-u}z"/>`).join('') + [0, 1, 2].map(i => text(x + 20 + i * u, y + h - 12, i === 2 ? `${2 * one} m` : i * one, 'fine')).join('');
-    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${title}, line drawing with dimensions">
+    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${say(title)}, ${say('line drawing with dimensions')}">
       <path class="l-stone" fill-rule="evenodd" d="${d.stone}"/><path class="l-glass" d="${d.glass}"/><path class="l-thin" d="${d.thin}"/><path class="l-fill" d="${d.fill}"/><path class="l-cut" d="${d.cut}"/><path class="l-ground" d="${d.soil}"/>${rule}${s.svg}</svg>`;
   };
 
@@ -177,7 +177,7 @@
   const aqSvg = name => {
     const [, , title, s] = aquilonia[name], d = window.AQUILONIA[name], plan = /ground|upper|found/.test(name), [x, y, , h] = s.box, m = 100 * ak;
     const rule = [0, 1].map(i => `<path class="${i ? '' : 'solid'}" d="M${x + 20 + i * m} ${y + h - 45}h${m}v7h${-m}z"/>`).join('') + [0, 1, 2].map(i => text(x + 20 + i * m, y + h - 12, i === 2 ? '2 m' : i, 'fine')).join('');
-    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${title}, line drawing with dimensions"><path class="l-thin" d="${d.thin}"/><path class="l-fill" d="${d.fill}"/><path class="l-cut" d="${d.cut}"/>${plan ? '' : line(x + 20, az(-.04), s.box === aSide ? 860 : 1390, az(-.04), 'l-ground')}${rule}${s.svg}</svg>`;
+    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${say(title)}, ${say('line drawing with dimensions')}"><path class="l-thin" d="${d.thin}"/><path class="l-fill" d="${d.fill}"/><path class="l-cut" d="${d.cut}"/>${plan ? '' : line(x + 20, az(-.04), s.box === aSide ? 860 : 1390, az(-.04), 'l-ground')}${rule}${s.svg}</svg>`;
   };
   // 'NU SPOT: three lengths of the same kit, 125 units are one metre on every sheet (nuspot3d/scripts/lines.py)
   const nk = 1.25, nm = 125, nuspot = {};
@@ -202,7 +202,7 @@
   const nuGround = name => /ground|upper/.test(name) ? '' : line(-60, 5.02 * nm + 2, (/long|front|back/.test(name) ? [0, 700, 1050, 1100][name[1]] : 250) + 60, 5.02 * nm + 2, 'l-ground');
   const nuSvg = name => {
     const [group, , title, s] = nuspot[name], d = window.NUSPOT[name];
-    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="’NU SPOT, ${group} long, ${title.toLowerCase()}, line drawing with dimensions"><path class="l-thin" d="${d.thin}"/><path class="l-glass" d="${d.fine}"/><path class="l-fill" d="${d.fill}"/><path class="l-cut" d="${d.cut}"/>${nuGround(name)}${ruler(s.box, nm)}${s.svg}</svg>`;
+    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${say('{name}, {length} long', { name: '’NU SPOT', length: say(group) })}, ${low(say(title))}, ${say('line drawing with dimensions')}"><path class="l-thin" d="${d.thin}"/><path class="l-glass" d="${d.fine}"/><path class="l-fill" d="${d.fill}"/><path class="l-cut" d="${d.cut}"/>${nuGround(name)}${ruler(s.box, nm)}${s.svg}</svg>`;
   };
 
   // the joint of 'NU SPOT, redrawn from the sheet of the presentation: millimetres, two units each
@@ -212,7 +212,7 @@
     const fork = 'M315 220H847V226L812 298V305H893L931 220H971V305Q971 349 929 349H812Q771 349 771 391V475Q771 517 812 517H929Q971 517 971 560V649H931L893 563H812V570L847 643V649H315ZM732 220V649M877 305L919 220M877 563L919 649';
     const plan = 'M315 1079H732L972 1169Q952 1210 965 1249L709 1296H315V1277H709V1095H315ZM847 1123Q820 1195 833 1273', at = (x, y) => `${(x * c).toFixed(1)} ${(y * c).toFixed(1)}`, R = v => (v * c).toFixed(1);
     const dash = (x, y1, y2) => line(x * c, y1 * c, x * c, y2 * c, 'dash l-axis'), px = v => v * c;
-    return `<svg viewBox="55 0 985 715" role="img" aria-label="The joint in elevation and plan: a fork 150 mm long and a collar 170 mm wide and 120 mm high that clips around a 50 mm post">
+    return `<svg viewBox="55 0 985 715" role="img" aria-label="${say('The joint in elevation and plan: a fork 150 mm long and a collar 170 mm wide and 120 mm high that clips around a 50 mm post')}">
       ${draw(g(fork))}<circle cx="${px(523)}" cy="${px(433)}" r="${px(43)}"/>${draw(g(plan))}${[315, 732, 971].map(x => dash(x, 655, x === 971 ? 1165 : 1075)).join('')}
       ${[1, -1].map(a => [1, -1].map(b => draw(g(quarter, 1661, 434.5, a, b))).join('')).join('')}${[1276, 2047].map(x => dash(x, 712, 1190)).join('')}
       ${draw(`M${at(1469, 1526)}A${R(386)} ${R(386)} 0 1 1 ${at(1853, 1526)}L${at(1718, 1290)}A${R(114)} ${R(114)} 0 1 0 ${at(1605, 1290)}Z`)}
@@ -229,7 +229,7 @@
   const paint = name => {
     const nu = /^n\d_/.test(name), aq = name.startsWith('aq_'), [, , title, s] = (nu ? nuspot : aq ? aquilonia : tracce)[name], d = (nu ? window.NUSPOT : aq ? window.AQUILONIA : window.TRACCE)[name], b = nu ? NB(name) : aq ? AB(name) : TB[name] || s.box, m = nu ? nm : aq ? 100 * ak : 5000 / s.scale;
     const ground = nu ? nuGround(name) : aq && !/ground|upper|found/.test(name) ? line(s.box[0] + 20, az(-.04), s.box === aSide ? 860 : 1390, az(-.04), 'l-ground') : '';
-    return `<svg class="painted" viewBox="${s.box.join(' ')}" role="img" aria-label="${title}, in colour"><image href="img/dc-${name}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"/><path class="l-fill" d="${d.fill}"/><path class="l-cut" d="${d.cut}"/>${d.soil ? `<path class="l-ground" d="${d.soil}"/>` : ''}${ground}${name.startsWith('t_') ? '' : ruler(s.box, m)}${s.svg}</svg>`;
+    return `<svg class="painted" viewBox="${s.box.join(' ')}" role="img" aria-label="${say(title)}, ${say('in colour')}"><image href="img/dc-${name}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"/><path class="l-fill" d="${d.fill}"/><path class="l-cut" d="${d.cut}"/>${d.soil ? `<path class="l-ground" d="${d.soil}"/>` : ''}${ground}${name.startsWith('t_') ? '' : ruler(s.box, m)}${s.svg}</svg>`;
   };
 
   // Serin, presentation drawings: the model cut open in its garden, in the materials of the renders (serin3d/scripts/present.py), under the cut lines.
@@ -252,7 +252,7 @@
     aa: chain([250, 500, 500], -48) + chain([1250], -92), front: chain([250, 500, 500], -48) + chain([1250], -92), garden: chain([500, 500, 250], -48) + chain([1250], -92), bikes: chain([250, 250, 100, 400], -48) + chain([1000], -92) })[key.slice(2)] || chain([400, 100, 250, 250], -48) + chain([1000], -92);
   const viewSvg = (key, dims = true) => {
     const [src, title, b, over] = views[key], d = window.SERIN[src], flat = /ground|first/.test(key), cut = /aa|bb/.test(key);
-    return `<svg class="view" viewBox="${b.join(' ')}" role="img" aria-label="Serin, ${title.toLowerCase()}, in colour"><image href="img/sv-${key.slice(2)}.webp?3" x="${b[0]}" y="${b[1]}" width="1800" height="${b[3]}"/>
+    return `<svg class="view" viewBox="${b.join(' ')}" role="img" aria-label="Serin, ${low(say(title))}, ${say('in colour')}"><image href="img/sv-${key.slice(2)}.webp?3" x="${b[0]}" y="${b[1]}" width="1800" height="${b[3]}"/>
       ${cut || flat ? `<path class="l-fill" d="${d.fill}"/><path class="l-cut" d="${d.cut}"/>` : ''}${flat ? '' : line(b[0], 550, b[0] + b[2], 550, 'l-ground')}${dims ? serinChains(key) : ''}${over}</svg>`;
   };
   const techSvg = name => {
@@ -265,7 +265,7 @@
     const width = unit ? (/aa|front|garden/.test(name) ? 1250 : 1000) : small ? 900 : s.box !== sideBox ? 1200 : 600;
     const from = name === 's_garden' ? -300 : -30, to = /s_aa|s_front/.test(name) ? 1560 : width + 30;
     const base = plan ? '' : line(from, y + 2, to, y + 2, 'l-ground');
-    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${group}, ${title.toLowerCase()}, line drawing with dimensions">
+    return `<svg viewBox="${s.box.join(' ')}" role="img" aria-label="${say(group)}, ${low(say(title))}, ${say('line drawing with dimensions')}">
       <path class="l-glass" d="${d.glass}"/><path class="l-thin" d="${d.thin}"/><path class="l-fill" d="${d.fill}"/><path class="l-thin" d="${d.cutglass}"/><path class="l-cut" d="${d.cut}"/>
       ${base}${bar(small ? 550 : 0, plan ? (unit ? 1060 : small ? 985 : 690) : y + (small ? 60 : 45), small ? 300 : 100)}${s.svg}</svg>`;
   };
@@ -280,14 +280,14 @@
     const kit = box.querySelector('.bench') && window.DETAILS?.[box.dataset.set], refresh = kit ? kit.mount(box, n => { current = n; load(); draw(); }) : null;
     const kinds = [], kindOf = n => /^plan|_plan|_frame|_wcplan|ground|first|_upper|_found/.test(n) ? 'Plans' : /^section|_aa|_bb|^t_|_long|_cross/.test(n) ? 'Sections' : 'Elevations';
     // on a phone a sheet is first seen whole; a close look is as wide as on a desk and slides sideways
-    const fit = document.createElement('div'); fit.className = 'tabs fit'; fit.setAttribute('role', 'group'); fit.setAttribute('aria-label', 'Choose how close');
+    const fit = document.createElement('div'); fit.className = 'tabs fit'; fit.setAttribute('role', 'group'); fit.setAttribute('aria-label', say('Choose how close'));
     const near = on => { box.classList.toggle('near', on); [...fit.children].forEach((b, i) => b.setAttribute('aria-pressed', !!i === on)); if (on) sheet.scrollLeft = (sheet.scrollWidth - sheet.clientWidth) / 2; sheet.dispatchEvent(new Event('scroll')); };
-    ['Whole drawing', 'Close up'].forEach((text, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', () => near(!!i)); fit.append(b); });
+    ['Whole drawing', 'Close up'].forEach((text, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = say(text); b.addEventListener('click', () => near(!!i)); fit.append(b); });
     box.querySelector('.picker').after(fit); near(false);
     const sync = () => {
       fit.hidden = !!detail || list[current][0] === 'Kiosk';
       const [group] = list[current], kind = kindOf(current), own = names.filter(n => list[n][0] === group && kindOf(n) === kind);
-      kinds.forEach(b => b.setAttribute('aria-pressed', b.textContent === (detail ? 'Details' : kind)));
+      kinds.forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === (detail ? 'Details' : kind)));
       parts.forEach(b => b.setAttribute('aria-pressed', b.dataset.part === group));
       buttons.forEach(b => { b.hidden = !own.includes(b.dataset.name); b.setAttribute('aria-pressed', b.dataset.name === current); });
       box.querySelector('.names').hidden = !!detail || own.length < 2;
@@ -296,7 +296,7 @@
     const draw = () => {
       const [group, , title, s] = list[current], kiosk = group === 'Kiosk';
       sync();
-      info.innerHTML = [['Project', list === nuspot ? `${named}, ${group} long` : named || `Rimadesio ${group.toLowerCase()}`], ['Drawing', title], ['Scale', `1:${s.scale || (kiosk ? 20 : 50)} on A3`], ['Units', 'Dimensions in centimetres, levels in metres']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+      info.innerHTML = [['Project', list === nuspot ? say('{name}, {length} long', { name: named, length: say(group) }) : say(named || `Rimadesio ${group.toLowerCase()}`)], ['Drawing', say(title)], ['Scale', say('1:{n} on A3', { n: s.scale || (kiosk ? 20 : 50) })], ['Units', say('Dimensions in centimetres, levels in metres')]].map(([a, b]) => `<div><dt>${say(a)}</dt><dd>${b}</dd></div>`).join('');
       sheet.classList.toggle('small', kiosk); sheet.classList.toggle('lines', !colour || list !== tech);
       looks.forEach(b => b.setAttribute('aria-pressed', (b.dataset.look === 'colour') === colour));
       if (colour && list === tech) { sheet.innerHTML = colourSvg(current, title); return; }
@@ -306,10 +306,10 @@
     const load = () => {
       if (asked) return; asked = true;
       const s = document.createElement('script'); s.src = file; s.onload = draw;
-      s.onerror = () => { sheet.textContent = 'The drawing did not load. Reload the page to try again.'; }; document.head.append(s);
+      s.onerror = () => { sheet.textContent = say('The drawing did not load. Reload the page to try again.'); }; document.head.append(s);
     };
     // two short lines: the kinds of drawing, and the drawings of that kind
-    const make = (text, row, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', act); row.append(b); return b; };
+    const make = (text, row, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = say(text); b.dataset.kind = text; b.addEventListener('click', act); row.append(b); return b; };
     names.forEach(n => { const b = make(list[n][1], box.querySelector('.names'), () => { current = n; load(); draw(); }); b.dataset.name = n; buttons.push(b); });
     for (const k of [...new Set(names.map(kindOf)), ...(refresh ? ['Details'] : [])]) kinds.push(make(k, box.querySelector('.kinds'), () => {
       if (k === 'Details') { load(); if (!detail) refresh.pick('1'); return; }

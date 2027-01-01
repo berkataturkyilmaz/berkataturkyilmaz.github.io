@@ -446,13 +446,13 @@ footer a:hover{text-decoration-color:var(--amber);text-decoration-thickness:2px}
 @media(max-width:900px),(max-aspect-ratio:1/1){
   .gate{width:auto;right:0}
   .home{--foot:132px}
-  .block{display:grid;grid-template:80px 1fr/auto 1fr;column-gap:0;padding:0}
-  .here{grid-column:1;width:auto;min-width:52vw;padding-right:28px}
-  .level{grid-column:2;justify-self:end;padding-right:var(--gut)}
+  .block{display:grid;grid-template:80px 1fr/auto 1fr auto;column-gap:0;padding:0}
+  .here{grid-column:1/3;justify-self:start;width:auto;min-width:52vw;padding-right:28px}
+  .level{grid-column:3;justify-self:end;padding-right:var(--gut)}
   .metres{min-width:0}
   .hint{display:none}
   .views{grid-column:1;margin:0;padding-left:var(--x)}
-  .switches{grid-column:2;justify-self:end;margin:0;padding:0 var(--gut) 0 0;border:0}
+  .switches{grid-column:2/4;justify-self:end;margin:0;padding:0 var(--gut) 0 0;border:0}
   .home[data-view=list]{--foot:60px}
   [data-view=list] .block{grid-template-rows:1fr}
   [data-view=list] :is(.here,.level){display:none}
@@ -581,6 +581,21 @@ footer a:hover{text-decoration-color:var(--amber);text-decoration-thickness:2px}
 @media print{:root{--ground:#fff}.page-sound{display:none!important}}
 @media(max-width:800px){.kit-drawings{grid-template-columns:minmax(0,1fr)}.kit-note{text-align:left}}
 
+/* languages: four short codes at the end of the bar, on the entry screen and in the menu of the phone */
+.top{grid-template-columns:minmax(0,1fr) auto auto auto}
+.langs{display:flex;gap:12px;white-space:nowrap;font-size:var(--note);line-height:1.25}
+.langs a{color:var(--soft);text-decoration:none;padding:8px 0}
+.langs a:hover{color:var(--ink)}
+.langs [aria-current]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4em}
+.unlit .langs :is(a:hover,[aria-current]){color:#e8e9ef}
+.top .langs{grid-area:1/4;padding-left:clamp(18px,2vw,30px);border-left:1px solid var(--rule)}
+.gate-langs{position:absolute;z-index:2;top:22px;right:var(--gut);transition:opacity .4s}
+.entered .gate-langs{opacity:0;visibility:hidden}
+@media(max-width:480px){html:not(:lang(en)) :is(.views,.switches){font-size:.8rem;gap:10px}html:not(:lang(en)) .here span{font-size:.85rem}}@media(min-width:661px) and (max-width:1000px){.page-sound .volume,.top .who span{display:none}}
+@media(max-width:660px){
+.top .langs{border-top:1px solid var(--rule);border-left:0;margin-top:22px;padding:12px 0 0;gap:30px}
+.top nav .langs a{font-size:var(--text);font-weight:400;letter-spacing:0;padding:9px 0}
+.gate-langs{top:10px;gap:4px}.gate-langs a{padding:11px 8px}}
 /* one way of drawing for every project: lines, or the same sheet in the materials of the renders */
 .choices.end{justify-content:flex-end}
 .sheet .painted text{paint-order:stroke;stroke:var(--ground);stroke-width:5px;stroke-linejoin:round}

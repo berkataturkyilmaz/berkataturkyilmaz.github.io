@@ -193,7 +193,7 @@
   const has = (n, view) => view === 'axo' ? !!axo[n] : !!list[n].draw;
   function svg(n, view = list[n].draw ? 'section' : 'axo', t = 1, style = '') {
     const d = list[n], b = view === 'axo' ? axo[n].box : d.box, f = size(b);
-    return `<svg class="k" ${style} viewBox="${b.join(' ')}" role="img" aria-label="Detail ${n}, ${d.title.toLowerCase()}, ${view === 'axo' ? 'axonometric view' : 'section with dimensions in millimetres'}">${view === 'axo' ? axoInner(n, t) : d.draw(f) + keys(f, b[0] + f * .9, b[0] + b[2] - f * .9, d.at)}</svg>`;
+    return `<svg class="k" ${style} viewBox="${b.join(' ')}" role="img" aria-label="${say('Detail {n}', { n })}, ${low(say(d.title))}, ${say(view === 'axo' ? 'axonometric view' : 'section with dimensions in millimetres')}">${view === 'axo' ? axoInner(n, t) : d.draw(f) + keys(f, b[0] + f * .9, b[0] + b[2] - f * .9, d.at)}</svg>`;
   }
   const shown = (n, view) => (view === 'axo' ? axo[n].at : list[n].at).map(q => q[0]).sort((a, b) => a - b);
 
@@ -235,9 +235,9 @@
       if (!has(open, view)) view = view === 'axo' ? 'section' : 'axo';
       const d = list[open], both = has(open, 'axo') && has(open, 'section'), axon = view === 'axo';
       views.forEach(b => { b.parentNode.hidden = !both; b.setAttribute('aria-pressed', b.dataset.view === view); });
-      panel.querySelector('.detail-no').textContent = `Detail ${open}, ${axon ? 'axonometric view' : `1:${d.scale} on A3, dimensions in millimetres`}`;
+      panel.querySelector('.detail-no').textContent = `${say('Detail {n}', { n: open })}, ${axon ? say('axonometric view') : say('1:{n} on A3, dimensions in millimetres', { n: d.scale })}`;
       drawing.innerHTML = svg(open, view, axon && play && !calm ? 0 : 1);
-      parts.innerHTML = shown(open, view).map(k => `<li><button type="button" data-k="${k}"><span>${k}</span>${d.parts[k]}</button></li>`).join('');
+      parts.innerHTML = shown(open, view).map(k => `<li><button type="button" data-k="${k}"><span>${k}</span><span>${say(d.parts[k])}</span></button></li>`).join('');
       apart.hidden = !axon; slider.value = 100;
       if (axon && play && !calm) { slider.value = 0; const step = run(1300, pose), wait = performance.now() + 350, loop = t => { if (t < wait) { spin = requestAnimationFrame(loop); return; } spin = requestAnimationFrame(q => { const s = run(1300, pose), go2 = r => { if (s(r)) spin = requestAnimationFrame(go2); }; go2(q); }); }; spin = requestAnimationFrame(loop); }
     };
@@ -255,14 +255,14 @@
     const show = (n, fresh = true) => {
       open = String(n);
       bench.classList.add('open'); panel.hidden = false;
-      panel.querySelector('h4').textContent = list[open].title; panel.querySelector('.detail-note').textContent = list[open].note;
+      panel.querySelector('h4').textContent = say(list[open].title); panel.querySelector('.detail-note').textContent = say(list[open].note);
       if (fresh) { view = 'section'; draw(true); }
       mark(); if (art) fly(around());
     };
     const close = () => { if (!open) return; cancelAnimationFrame(spin); open = null; bench.classList.remove('open'); panel.hidden = true; mark(); if (art) { cancelAnimationFrame(frame); look(full); } };
     let asked = null;
     const pick = n => { if (pins[name]?.[n]) show(n); else { asked = n; go(first); } };
-    Object.keys(list).forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = b.textContent = n; b.title = list[n].title; b.setAttribute('aria-label', `Detail ${n}, ${list[n].title.toLowerCase()}`); b.addEventListener('click', () => pick(n)); row.append(b); });
+    Object.keys(list).forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = b.textContent = n; b.title = say(list[n].title); b.setAttribute('aria-label', `${say('Detail {n}', { n })}, ${low(say(list[n].title))}`); b.addEventListener('click', () => pick(n)); row.append(b); });
     panel.querySelector('.detail-close').addEventListener('click', () => { const n = open; close(); layer.querySelector(`[data-n="${n}"]`)?.focus({ preventScroll: true }); });
     board.addEventListener('keydown', e => { if (e.key === 'Escape' && open && !document.querySelector('.viewer').open) { e.stopPropagation(); close(); } });
     sheet.addEventListener('scroll', place, { passive: true });
@@ -274,7 +274,7 @@
       name = sheetName; art = sheet.querySelector('svg'); if (!art) return;
       full = now = art.getAttribute('viewBox').split(' ').map(Number); art.dataset.full = full.join(' ');
       layer.replaceChildren(...Object.keys(pins[name]).map(n => {
-        const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.innerHTML = `<i>${n}</i><span>${list[n].title}</span>`; b.setAttribute('aria-label', `Open detail ${n}, ${list[n].title.toLowerCase()}`);
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.innerHTML = `<i>${n}</i><span>${say(list[n].title)}</span>`; b.setAttribute('aria-label', `${say('Open detail {n}', { n })}, ${low(say(list[n].title))}`);
         b.addEventListener('click', () => open === n ? close() : show(n)); return b;
       }));
       if (asked) { const n = asked; asked = null; show(n); } else if (open && pins[name][open]) show(open, false); else { if (open) close(); mark(); look(full); }

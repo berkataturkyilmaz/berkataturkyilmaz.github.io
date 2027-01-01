@@ -3,7 +3,7 @@
   const rail = document.querySelector('.rail'), top = document.querySelector('.top'), parts = document.querySelector('.menu-parts');
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   let page = null, list = [], links = [], fill = null, now = 0, at = -1, raf = 0, last = 0, hush = 0;
-  const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const slug = s => s.dataset.slug || s.dataset.ch.toLowerCase().replace(/[^a-z0-9]+/g, '-'); // data-slug: a chapter keeps its address in every language
 
   function read() {
     page = document.querySelector('.page:not([hidden])');
@@ -17,7 +17,7 @@
     fill = document.createElement('i'); rail.append(fill);
     list.forEach((s, i) => {
       const a = document.createElement('a'), name = document.createElement('span');
-      a.href = `#${page.id}/${slug(s.dataset.ch)}`; name.textContent = s.dataset.ch; a.append(name);
+      a.href = `#${page.id}/${slug(s)}`; name.textContent = s.dataset.ch; a.append(name);
       const b = a.cloneNode(true), li = document.createElement('li'); li.append(b); ol.append(li);
       [a, b].forEach(l => l.addEventListener('click', e => { e.preventDefault(); window.Menu.close(); go(i); history.replaceState(history.state, '', a.getAttribute('href')); }));
       a.style.left = `${100 * i / (list.length - 1)}%`; a.style.width = `${100 / (list.length - 1)}%`;
@@ -59,7 +59,7 @@
     // pictures that load on the way can push the chapter: settle once the movement ends
     if (!jump) addEventListener('scrollend', () => { if (!list[i]) return; const m = parseFloat(getComputedStyle(list[i]).scrollMarginTop) || 0, d = list[i].getBoundingClientRect().top - m; if (Math.abs(d) > 24 && Math.abs(d) < innerHeight * 1.5) list[i].scrollIntoView({ behavior: 'instant' }); }, { once: true });
   }
-  window.Rail = { read, to(part) { const i = list.findIndex(s => slug(s.dataset.ch) === part); if (i >= 0) go(i, true); return i >= 0; } };
+  window.Rail = { read, get part() { return list.length && at > 0 ? slug(list[at]) : ''; }, to(part) { const i = list.findIndex(s => slug(s) === part); if (i >= 0) go(i, true); return i >= 0; } };
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', () => { if (list.length) tick(); });
 
@@ -70,7 +70,7 @@
     top.classList.toggle('away', scrollY > lastY && scrollY > 80); lastY = scrollY;
   }, { passive: true });
   const btn = top.querySelector('.menu');
-  const set = v => { top.classList.toggle('open', v); document.body.classList.toggle('menu-open', v); btn.setAttribute('aria-expanded', v); btn.textContent = v ? 'Close' : 'Menu'; document.querySelectorAll('main,footer,.rail').forEach(x => { x.inert = v; }); }; // what lies under the menu cannot be reached with the keyboard
+  const set = v => { top.classList.toggle('open', v); document.body.classList.toggle('menu-open', v); btn.setAttribute('aria-expanded', v); btn.textContent = say(v ? 'Close' : 'Menu'); document.querySelectorAll('main,footer,.rail').forEach(x => { x.inert = v; }); }; // what lies under the menu cannot be reached with the keyboard
   window.Menu = { close(back) { set(false); if (back) btn.focus({ preventScroll: true }); }, get open() { return top.classList.contains('open'); } };
   btn.addEventListener('click', () => set(!window.Menu.open));
   addEventListener('resize', () => { if (window.Menu.open && !btn.offsetParent && !btn.getClientRects().length) set(false); });
@@ -119,7 +119,7 @@ document.querySelectorAll('.turn').forEach(section => {
     first.style.visibility = 'hidden';
     const deg = Math.round(mod(pos) * 360 / N) % 360;
     stage.setAttribute('aria-valuenow', deg);
-    stage.setAttribute('aria-valuetext', `${deg} degrees`);
+    stage.setAttribute('aria-valuetext', say('{n} degrees', { n: deg }));
   }
   function tick(t) {
     const dt = Math.min(50, Math.max(0, t - last)); last = t; // a frame can carry a time from just before the click
@@ -147,7 +147,7 @@ document.querySelectorAll('.turn').forEach(section => {
   if (lift) lift.addEventListener('click', () => {
     const up = ring !== 'lift';
     mix = calm ? 1 : from ? 1 - mix : 0; from = calm ? null : ring; ring = up ? 'lift' : stage.dataset.spin; // pressed again halfway, it goes back from where it is
-    load(ring); lift.setAttribute('aria-pressed', up); lift.textContent = up ? 'Put it back' : 'Lift the floors'; run();
+    load(ring); lift.setAttribute('aria-pressed', up); lift.textContent = say(up ? 'Put it back' : 'Lift the floors'); run();
   });
   new IntersectionObserver((seen, eye) => { if (seen.some(s => s.isIntersecting)) { load(ring); eye.disconnect(); } }, { rootMargin: '120% 0px' }).observe(stage);
   // a short swing when it comes into view shows that it turns
@@ -157,7 +157,7 @@ document.querySelectorAll('.turn').forEach(section => {
 document.querySelectorAll('.kit').forEach(kit => {
   const sets = [...kit.querySelectorAll('.kit-set')], tabs = kit.querySelector('.tabs');
   const pick = n => { sets.forEach((s, i) => { s.hidden = i !== n; }); [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
-  sets.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.dataset.tab || ['First', 'Second', 'Third'][i]; b.addEventListener('click', () => { pick(i); kit.parentNode.querySelector('.technical')?.dispatchEvent(new CustomEvent('part', { detail: i })); }); tabs.append(b); });
+  sets.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.dataset.tab || say(['First', 'Second', 'Third'][i]); b.addEventListener('click', () => { pick(i); kit.parentNode.querySelector('.technical')?.dispatchEvent(new CustomEvent('part', { detail: i })); }); tabs.append(b); });
   pick(Number(kit.dataset.pick || sets.length - 1));
 });
 // One view, two times of day
@@ -174,7 +174,7 @@ function enlarge(target, name, copy) {
   target.classList.add('zoom');
   target.tabIndex = 0;
   target.setAttribute('role', 'button');
-  target.setAttribute('aria-label', `Enlarge: ${name}`);
+  target.setAttribute('aria-label', say('Enlarge: {name}', { name }));
   const open = () => {
     const big = copy(); if (!big || viewer.open) return; // a drawing may still be on its way
     viewerBox.replaceChildren(big);
